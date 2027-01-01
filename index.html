@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Martina ✨ | 31 de Diciembre, 2026</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (elegante/romántica) + Inter (limpia) + Caveat (manuscrita para polaroids) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti para la celebración -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                        hand: ['"Caveat"', 'cursive'],
+                    },
+                    colors: {
+                        midnight: '#090915',
+                        champagne: '#f3d5a5',
+                        blush: '#f4a7b9',
+                        twilight: '#1a142d',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base y fondo */
+        body {
+            background-color: #090915;
+            color: #f8f5f2;
+            overflow-x: hidden;
+        }
+
+        /* Capa de foto de fondo con overlay oscuro suave para máxima legibilidad */
+        #bg-photo-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 0.5s ease-in-out;
+            /* Pon tu foto de fondo en la misma carpeta con el nombre "fondo.jpg" */
+            background-image: url('fondo.jpg'), radial-gradient(circle at 20% 20%, #2a183b 0%, #0d0b1a 45%, #07060f 100%);
+        }
+
+        #bg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: linear-gradient(
+                180deg,
+                rgba(9, 9, 21, 0.72) 0%,
+                rgba(18, 12, 32, 0.65) 50%,
+                rgba(9, 9, 21, 0.88) 100%
+            );
+            backdrop-filter: blur(2px);
+        }
+
+        /* Canvas de estrellas y partículas bokeh */
+        #stars-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism suave */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(243, 213, 165, 0.18);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Animación sutil de vuelo del avioncito de papel */
+        @keyframes floatPlane {
+            0%, 100% { transform: translateY(0px) rotate(-6deg); }
+            50% { transform: translateY(-4px) rotate(4deg); }
+        }
+        .plane-anim {
+            display: inline-block;
+            animation: floatPlane 3s ease-in-out infinite;
+        }
+
+        /* Efecto de brillo dorado en el botón "¡Sí, acepto!" */
+        .btn-glow {
+            background: linear-gradient(135deg, #f3d5a5 0%, #f4a7b9 100%);
+            box-shadow: 0 0 25px rgba(244, 167, 185, 0.45), 0 0 50px rgba(243, 213, 165, 0.2);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .btn-glow:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 35px rgba(244, 167, 185, 0.7), 0 0 70px rgba(243, 213, 165, 0.35);
+        }
+
+        /* Polaroids */
+        .polaroid {
+            background: #faf6f0;
+            color: #2b242a;
+            padding: 12px 12px 26px 12px;
+            border-radius: 6px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.05) !important;
+            z-index: 10;
+            box-shadow: 0 22px 45px rgba(243, 213, 165, 0.25);
+        }
+
+        /* Botón "No" juguetón */
+        #btn-no {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Fade-in suave al cargar */
+        .fade-in-up {
+            animation: fadeInUp 1.1s ease-out forwards;
+            opacity: 0;
+            transform: translateY(24px);
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen relative selection:bg-blush/30 selection:text-champagne">
+
+    <!-- Capas de Fondo -->
+    <div id="bg-photo-layer"></div>
+    <div id="bg-overlay"></div>
+    <canvas id="stars-canvas"></canvas>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-4xl mx-auto px-5 sm:px-8 pt-20 pb-24 flex flex-col items-center gap-16 sm:gap-24">
+
+        <!-- 1. SECCIÓN HERO -->
+        <section class="text-center flex flex-col items-center gap-6 fade-in-up" style="animation-delay: 0.1s;">
+            <!-- Badge Colombia a Argentina -->
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-card text-xs sm:text-sm tracking-wide text-champagne font-medium">
+                <span>31 de Diciembre, 2026</span>
+                </span>
+            </div>
+
+            <!-- Título Principal -->
+            <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold leading-tight text-transparent bg-clip-text bg-gradient-to-r from-champagne via-white to-blush drop-shadow-sm px-2">
+                Para Mi Marti,<br>
+                <span class="italic font-medium text-3xl sm:text-5xl md:text-6xl text-white/95">antes de que termine el año...</span>
+            </h1>
+
+            <p class="max-w-xl text-sm sm:text-base text-white/75 leading-relaxed font-light px-2">
+                No importa que hoy nos separen miles de kilómetros, no voy a terminar este año sin esto.
+            </p>
+
+            <!-- Indicador de scroll suave -->
+            <a href="#carta" class="mt-4 inline-flex flex-col items-center gap-2 text-xs text-champagne/70 hover:text-champagne transition">
+                <span>COSAS POR DECIRTE CAP IV</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+            </a>
+        </section>
+
+        <!-- 2. SECCIÓN DE LA CARTA (Contenedor para el texto de Word) -->
+        <section id="carta" class="w-full fade-in-up" style="animation-delay: 0.3s;">
+            <div class="glass-card rounded-3xl p-6 sm:p-10 md:p-12 relative overflow-hidden">
+                <!-- Detalle decorativo sutil -->
+                <div class="absolute -top-12 -right-12 w-40 h-40 bg-blush/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-12 -left-12 w-40 h-40 bg-champagne/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+                    <span class="font-serif italic text-xl sm:text-2xl text-champagne">Epilogo 2: Después de lo que era el Final,</span>
+                    <span class="text-[11px] uppercase tracking-widest text-white/40 bg-white/5 px-3 py-1 rounded-full">
+                    </span>
+                </div>
+
+                <!-- Contenido editable de la carta -->
+                <div id="letter-content" contenteditable="true" class="space-y-4 text-sm sm:text-base md:text-lg text-white/85 leading-relaxed font-light outline-none focus:ring-1 focus:ring-champagne/30 rounded-xl p-2 -m-2 transition">
+                    <p>
+                        A pocas horas de terminar el 2026, un año lleno de infinitas vivencias para los dos, en donde tuvimos la mayor de las suertes al poder coincidir en el mismo sitio, en la misma hora, en el momento indicado; que a partir de ese momento, el resto es historia, la verdad no hace falta mencionar lo que hemos vivido mi amor, pero que no lo haga para no hacer de este texto algo mas extenso, no significa que no lo recuerde todos los días de mi vida, cada vez que me desperté con un mensaje tuyo, o que he esperado con ansias saber de ti, en sus días, las veces que nos pudimos ver, o aquellos días, que para mi fortuna, sigue sucediendo, el hecho de que escribirte Buenos días mi amor, sea la primera acción que realice en mi día; entre otras muchas cosas más, que ambos sabemos, porque desde que nos conocimos, nos hemos dedicado a amarnos y a crear decenas de finitos recuerdos de los dos, memorias, que nunca nadie ni nada, ni siquiera el tiempo, conseguirán borrar de mi mente. Tengo que confesarte desde lo mas profundo de mi corazón, que no pensé que llegara este momento, desde que nos alejamos, perdí casi todas las esperanzas de que pudiésemos volver, mas aun con la promesa que teníamos de llegar a fin de año, pero no me quiero quedar en el pasado, por mas que duela, fue algo extremadamente memorable, y agradezco a vos, a la suerte, al destino, a Dios y al universo, que hoy, estamos aquí, juntos, superando cada obstáculo que nos pone el camino, y celebrando que justamente en el ultimo día de este año, podre hacer algo que llevaba tantísimo tiempo deseando poder hacer, algo que me vi obligado a posponer tantas veces, porque quería hacerlo tan especial y tan inolvidable para vos, que no lo conseguí, porque me faltaba lo más importante, el permiso, la bendición, y la confianza de tus padres para poder hacerlo, pero ahora no me voy a estancar en eso, para mí no existen excusas ni problemas, solo formas y soluciones, y hoy, después de muchas noches meditando como poder hacerlo, lo conseguí, y aquí vengo a presentártelo, te prometo por nuestro amor, que cuando llegue el momento en que volvamos a estar juntos, lo volveré a hacer, esto que te estoy proponiendo, algo mucho más bello, especial e inolvidable para vos, de todas formas, tenemos una promesa, y antes de tu regreso a Argentina, pude marcar territorio de la forma mas elegante y amorosa posible, con un anillo en tu mano, un anillo que vi cada noche en mis sueños, y que ahora es una realidad. Te prometo que tendrás mi apoyo, mi amor, mi acompañamiento, mi presencia, y todo lo que pueda ofrecerte, a cada segundo del día, jamás te fallare, jamás te perderé, jamás te defraudare, siempre estaré con vos pase lo que pase, y ahora después de esto, muchísimo mas que antes. Brindo por nosotros, por lo que somos, por tanto, amor que tenemos de por medio, por lo que significamos el uno para el otro, y porque jamás nos perdamos, si ya hicimos lo más difícil de todo, que era encontrarnos, ahora hagamos la parte sencilla del trabajo, que es no perdernos, y seguir luchando cada día un poco más. Vos sabes que te amo con todo mi ser Marti, y se que vos también, porque lo veía en tus ojos cuando me mirabas, y espero el día en que vuelva hacerlo mientras te bese y te abrace con todas mis fuerzas, cuando nos volvamos a encontrar, para nunca mas separarme de ti. Tengo muchas cosas por decirte y quisiera que este texto sea de unas 10 páginas como mínimo, también se, que se me han de escapar un par de cosas más, pero por mi accidente se me dificulto dedicarme todas las tardes a esto, pero tampoco me iba a rendir y tirar la toalla, y dejarlo a medias, o no terminarlo, así que hoy, mirando como estoy a contra reloj, te confirmo una y mil veces, que si es por vos, para mí, no hay nada imposible, porque sos mi Melon Vino y todo lo que hago es Solo por Vos. Te amo infinitamente mi amor. 
+                    </p>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-white/10 flex justify-end">
+                    <span class="font-hand text-2xl sm:text-3xl text-blush">Con todo mi amor por siempre para vos</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. GALERÍA POLAROID (3 Espacios para tus fotos) -->
+        <section class="w-full flex flex-col items-center gap-8 fade-in-up" style="animation-delay: 0.45s;">
+            <div class="text-center">
+                <h2 class="font-serif text-2xl sm:text-3xl text-champagne">Un pedacito de nosotros</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6 w-full max-w-3xl px-2">
+                <!-- Polaroid 1: Videollamada -->
+                <label class="polaroid -rotate-2 cursor-pointer block group relative">
+                    <div class="aspect-[4/5] w-full overflow-hidden rounded-sm bg-neutral-200 relative">
+                        <img id="img-polaroid-1" src="videollamada.jpeg" onerror="this.src='https://placehold.co/400x500/2a183b/f3d5a5?text=Nuestra%0AVideollamada'" alt="Nuestra videollamada" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-medium">
+                        </div>
+                    </div>
+                    <p class="font-hand text-2xl text-center mt-3 text-neutral-800">Una de tantas videollamadas</p>
+                    <input type="file" accept="image/*" class="hidden" onchange="previewPolaroid(event, 'img-polaroid-1')">
+                </label>
+
+                <!-- Polaroid 2: Tu versión chiquita -->
+                <label class="polaroid rotate-1 sm:-translate-y-3 cursor-pointer block group relative">
+                    <div class="aspect-[4/5] w-full overflow-hidden rounded-sm bg-neutral-200 relative">
+                        <img id="img-polaroid-2" src="mini marti.jpeg" onerror="this.src='https://placehold.co/400x500/1a142d/f4a7b9?text=Tu+versi%C3%B3n%0Achiquita'" alt="Tu versión chiquita" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-medium">
+                            Cambiar foto
+                        </div>
+                    </div>
+                    <p class="font-hand text-2xl text-center mt-3 text-neutral-800">Mi mini Marti</p>
+                    <input type="file" accept="image/*" class="hidden" onchange="previewPolaroid(event, 'img-polaroid-2')">
+                </label>
+
+                <!-- Polaroid 3: Los peluches -->
+                <label class="polaroid rotate-3 cursor-pointer block group relative">
+                    <div class="aspect-[4/5] w-full overflow-hidden rounded-sm bg-neutral-200 relative">
+                        <img id="img-polaroid-3" src="peluchitos.jpeg" onerror="this.src='https://placehold.co/400x500/2d1e2f/f3d5a5?text=Los%0APeluches'" alt="Los peluches" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-medium">
+                        </div>
+                    </div>
+                    <p class="font-hand text-2xl text-center mt-3 text-neutral-800">Nuestros hijos</p>
+                    <input type="file" accept="image/*" class="hidden" onchange="previewPolaroid(event, 'img-polaroid-3')">
+                </label>
+            </div>
+        </section>
+
+        <!-- 4. SECCIÓN FINAL: LA GRAN PREGUNTA -->
+        <section id="pregunta" class="w-full max-w-2xl text-center glass-card rounded-3xl p-8 sm:p-12 fade-in-up relative" style="animation-delay: 0.6s;">
+            <div id="question-box" class="flex flex-col items-center gap-6">
+                <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-blush font-medium">
+                    Para empezar el 2027 juntos
+                </span>
+
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-champagne leading-tight">
+                    ¿Quieres ser mi novia?
+                </h2>
+
+                <p class="text-sm sm:text-base text-white/70 max-w-md font-light">
+                    Dime que sí y te prometo que cuando volvamos a estar juntos, te lo volvere a proponer de la manera mas especial posible.
+                </p>
+
+                <!-- Botones interactivos -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-5 mt-4 w-full relative min-h-[120px] sm:min-h-[80px]">
+                    <button id="btn-yes" onclick="sayYes()" class="btn-glow text-midnight font-semibold text-base sm:text-lg px-10 py-4 rounded-full w-full sm:w-auto cursor-pointer z-10">
+                        ¡Sí, me muero por aceptar!
+                    </button>
+
+                    <button id="btn-no" class="glass-card text-white/70 hover:text-white font-medium text-sm sm:text-base px-8 py-3.5 rounded-full w-full sm:w-auto cursor-pointer border-white/15">
+                        No
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mensaje de confirmación (oculto inicialmente) -->
+            <div id="celebration-box" class="hidden flex-col items-center gap-5 py-4">
+                <div class="text-5xl sm:text-6xl animate-bounce"></div>
+                <h3 class="font-serif text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-champagne to-blush">
+                    ¡Sabía que dirías que siii!
+                </h3>
+                <p class="text-base sm:text-lg text-white/90 max-w-md leading-relaxed font-light">
+                    Feliz año mi amor, ahora cumpliremos aniversario a la par de las vueltas que da el mundo, porque vos sos mi mundo. 
+                </p>
+                <div class="mt-2 px-5 py-2 rounded-full bg-white/10 text-champagne text-xs sm:text-sm tracking-wide">
+                    Oficialmente novios · Despues de esto, obligada de casas conmigo.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer sutil -->
+    <footer class="text-center pb-10 px-4 text-xs text-white/35">
+        Hecho con mucho amor para mi novia
+    </footer>
+
+    <script>
+        /* =========================================================
+           1. ESTRELLAS Y PARTÍCULAS BOKEH EN EL FONDO (CANVAS)
+           ========================================================= */
+        const canvas = document.getElementById('stars-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createParticles() {
+            particles = [];
+            const count = Math.min(75, Math.floor(window.innerWidth / 16));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2 + 0.5,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.25 + 0.05,
+                    twinkleSpeed: Math.random() * 0.02 + 0.005,
+                    color: Math.random() > 0.4 ? '243, 213, 165' : '244, 167, 185' // champagne o blush
+                });
+            }
+        }
+        createParticles();
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.y -= p.speed;
+                if (p.y < -5) {
+                    p.y = canvas.height + 5;
+                    p.x = Math.random() * canvas.width;
+                }
+                p.alpha += p.twinkleSpeed;
+                const currentAlpha = (Math.sin(p.alpha) + 1) / 2 * 0.8 + 0.15;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${p.color}, ${currentAlpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateStars);
+        }
+        window.addEventListener('load', animateStars);
+
+        /* =========================================================
+           2. CARGAR FOTO DE FONDO Y POLAROIDS LOCALMENTE
+           ========================================================= */
+        const bgUpload = document.getElementById('bg-upload');
+        const bgPhotoLayer = document.getElementById('bg-photo-layer');
+
+        if (bgUpload && bgPhotoLayer) {
+            bgUpload.addEventListener('change', function(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    bgPhotoLayer.style.backgroundImage = `url('${e.target.result}')`;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function previewPolaroid(event, imgId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById(imgId).src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* =========================================================
+           3. BOTÓN "NO" JUGUETÓN (ESQUIVA EL CURSOR / TAP)
+           ========================================================= */
+        const btnNo = document.getElementById('btn-no');
+        const funnyTexts = [
+            "¿Segura?",
+            "Te equivocaste de boton",
+            "Otra vez, ¿enserio? ",
+            "Piénsalo bien",
+            "¡Intenta de nuevo!",
+            "Ese botón no sirve",
+            "Dale al otro mejor",
+            "¿Tenes a otro?",
+            "Portemos la seriedad martina",
+            "Otra vez relajandome",
+            "¡Error 404!"
+        ];
+        let noCount = 0;
+
+        function dodgeButton(e) {
+            // En móviles prevenimos el click directo para que salte juguetonamente
+            if (e) e.preventDefault();
+            const maxX = window.innerWidth < 640 ? 90 : 160;
+            const maxY = window.innerWidth < 640 ? 70 : 110;
+            const randomX = (Math.random() * maxX * 2) - maxX;
+            const randomY = (Math.random() * maxY * 2) - maxY;
+
+            btnNo.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            btnNo.textContent = funnyTexts[noCount % funnyTexts.length];
+            noCount++;
+        }
+
+        btnNo.addEventListener('mouseenter', dodgeButton);
+        btnNo.addEventListener('touchstart', dodgeButton, { passive: false });
+        btnNo.addEventListener('click', dodgeButton);
+
+        /* =========================================================
+           4. CELEBRACIÓN AL DECIR "¡SÍ, ACEPTO!"
+           ========================================================= */
+        function sayYes() {
+            document.getElementById('question-box').classList.add('hidden');
+            const celebrationBox = document.getElementById('celebration-box');
+            celebrationBox.classList.remove('hidden');
+            celebrationBox.classList.add('flex', 'fade-in-up');
+
+            // Explosión de confeti en colores champagne, blush y blanco
+            const duration = 3500;
+            const end = Date.now() + duration;
+            const colors = ['#f3d5a5', '#f4a7b9', '#ffffff', '#ff6b8b'];
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            // Ráfaga central extra
+            confetti({
+                particleCount: 100,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: colors
+            });
+        }
+    </script>
+</body>
+</html>
